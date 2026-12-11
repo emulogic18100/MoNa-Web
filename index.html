@@ -2,524 +2,368 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MoNa - Professional Financial Manager</title>
-
-    <!-- External CSS -->
-    <link rel="stylesheet" href="style.css">
-
-    <!-- Firebase SDK (v9+ Compatibility Mode) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
-    <!-- SheetJS (XLSX) library for Excel export -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>MoNa Financial — Kelola alur Keuanganmu dengan mudah bareng Mona :D</title>
+    <link rel="stylesheet" href="asset/style/company_profile/company.css">
 </head>
 <body>
 
-    <!-- ADVANCED EXECUTIVE PDF PRINT HEADER -->
-    <div class="print-only-header">
-        <div class="print-header-top">
-            <div>
-                <div class="print-brand">MoNa Financial Report</div>
-                <div class="print-tagline">Executive Summary & Comprehensive Transaction Journal</div>
-            </div>
-            <div class="print-meta-box">
-                <div>Periode Laporan: <strong id="pdfPrintFilter">Semua Data</strong></div>
-                <div>Waktu Cetak: <strong id="pdfPrintDate">-</strong></div>
-                <div>Status Akun: <strong>Verified Financial Records</strong></div>
-            </div>
-        </div>
-    </div>
-
-    <header>
-        <div class="header-brand">
-            <h1>MoNa - Financial Manager</h1>
-            <p>Sistem Manajemen Keuangan Presisi (Real-Time Multi-Device Sync)</p>
-        </div>
-        <div class="header-actions-wrap">
-            <div class="user-auth-status" id="userAuthStatus">
-                <span class="sync-dot" id="syncStatusDot"></span>
-                <span id="userStatusText">Offline (Modus Lokal)</span>
-            </div>
-
-            <div class="btn-group">
-                <button class="btn-outline" id="authActionBtn" onclick="openProfileModal()">Profil & Pengaturan</button>
-                <button class="btn-outline" onclick="openAddGoalModal()">+ Target</button>
-
-                <!-- UNIFIED EXPORT DROPDOWN WITH SOLID COLOR BUTTONS -->
-                <div class="dropdown-wrapper">
-                    <button class="btn-amber" onclick="toggleExportMenu(event)">Ekspor Data ▼</button>
-                    <div class="dropdown-menu" id="exportDropdownMenu">
-                        <div class="dropdown-btn-wrap">
-                            <button type="button" class="btn-rose btn-export-opt" onclick="exportPDF()">PDF</button>
-                            <button type="button" class="btn-green btn-export-opt" onclick="exportExcel()">Excel</button>
-                        </div>
+    <!-- NAVBAR COMPANY PROFILE -->
+    <header class="cp-navbar">
+        <div class="cp-container cp-nav-inner">
+            <div class="cp-brand">
+                <div class="cp-logo-badge">
+                    <img src="asset/image/mona-icon.svg" alt="Logo MoNa Financial" class="cp-logo-img">
+                </div>
+                <div>
+                    <div class="cp-brand-title-row">
+                        <span class="cp-brand-title">MoNa Financial</span>
+                        <span class="cp-version-badge">mona-v0.0.9</span>
                     </div>
+                    <div class="cp-brand-sub">Kelola alur Keuanganmu dengan mudah bareng Mona :D</div>
+                </div>
+            </div>
+
+            <div class="cp-nav-actions">
+                <div class="cp-theme-switcher" aria-label="Pilih Tema Tampilan">
+                    <button type="button" class="cp-theme-btn active" data-cp-theme="light">Standar</button>
+                    <button type="button" class="cp-theme-btn" data-cp-theme="dark">Gelap</button>
+                    <button type="button" class="cp-theme-btn" data-cp-theme="retro">Retro Klasik</button>
+                    <button type="button" class="cp-theme-btn" data-cp-theme="retro-modern">Retro Terminal</button>
+                </div>
+                <div class="cp-retro-subswitch" id="cpRetroSubSwitch" style="display: none;" aria-label="Mode Gelap atau Terang Retro Terminal">
+                    <button type="button" class="cp-sub-btn active" data-cp-retro-shade="light">Terang</button>
+                    <button type="button" class="cp-sub-btn" data-cp-retro-shade="dark">Gelap</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- METRICS DASHBOARD -->
-    <div class="metrics-grid">
-        <div class="metric-card">
-            <div class="metric-label">Total Pemasukan</div>
-            <div class="metric-value" id="dispIncome">Rp0,00</div>
-            <div class="metric-sub" id="dispFilterLabel1">Total Pemasukan Masuk Kas</div>
-        </div>
-
-        <div class="metric-card rose">
-            <div class="metric-label">Total Pengeluaran & Setoran</div>
-            <div class="metric-value" id="dispExpense">Rp0,00</div>
-            <div class="metric-sub" id="dispFilterLabel2">Kas Keluar (Operasional & Tabungan)</div>
-        </div>
-
-        <div class="metric-card purple">
-            <div class="metric-label">Sisa Kas Cair (Net Cash Flow)</div>
-            <div class="metric-value" id="dispNet">Rp0,00</div>
-            <div class="metric-sub">Pemasukan - Total Pengeluaran</div>
-        </div>
-
-        <div class="metric-card amber">
-            <div class="metric-label">Akumulasi Target Keuangan</div>
-            <div class="metric-value" id="dispTotalGoalAccumulation">Rp0,00</div>
-            <div class="metric-sub">Total Tabungan Impian Terkumpul</div>
-        </div>
-    </div>
-
-    <!-- RESPONSIVE VISUAL ANALYTICS CONTAINER -->
-    <div class="analytics-desktop-container">
-        <div class="panel-header" style="border-bottom:none; margin-bottom:0; padding-bottom:0;">
-            <div class="panel-title">Visual Analytics Dashboard (Monitoring Evaluasi Kas)</div>
-            <span style="font-size:0.75rem; color:var(--text-muted);">Grafik Terhubung Real-Time</span>
-        </div>
-        <div class="analytics-grid">
-            <div class="chart-box">
-                <div class="chart-title">Alokasi Kas Menurut Kategori Pos</div>
-                <div class="canvas-wrapper">
-                    <canvas id="categoryChart" width="320" height="160"></canvas>
+    <!-- 1. HERO SECTION -->
+    <section class="cp-hero">
+        <div class="cp-container cp-hero-grid">
+            <div class="cp-hero-copy">
+                <span class="cp-pill">Personal Finance Management Web Application</span>
+                <h1>MoNa Financial — Personal Wealth & Ledger System</h1>
+                <p>
+                    <strong>MoNa (Money Navigation)</strong> adalah aplikasi manajemen keuangan pribadi berbasis web untuk mencatat pemasukan, pengeluaran, pemindahan dana antar media tabungan, mengatur target tabungan, serta mengevaluasi kondisi kas melalui satu dasbor terpadu.
+                </p>
+                <div class="cp-hero-cta">
+                    <a href="mona_application.html" class="cp-btn-primary cp-btn-lg">Mulai Gunakan Aplikasi</a>
+                    <a href="#fitur" class="cp-btn-outline cp-btn-lg">Lihat Dokumentasi Fitur</a>
+                </div>
+                <div class="cp-hero-notes">
+                    <span>✓ Mode Tamu lokal tanpa wajib membuat akun</span>
+                    <span>✓ Mode Akun dengan sinkronisasi Cloud Firestore</span>
+                    <span>✓ Perhitungan saldo & pemindahan dana otomatis</span>
                 </div>
             </div>
-            <div class="chart-box">
-                <div class="chart-title">Tren Pengeluaran Harian (7 Hari Terakhir)</div>
-                <div class="canvas-wrapper">
-                    <canvas id="trendChart" width="320" height="160"></canvas>
+
+            <!-- PREVIEW DASHBOARD APLIKASI -->
+            <div class="cp-mockup-card">
+                <div class="cp-mockup-topbar">
+                    <span class="cp-dot red"></span>
+                    <span class="cp-dot yellow"></span>
+                    <span class="cp-dot green"></span>
+                    <span class="cp-mockup-url">MoNa Application — Dashboard Keuangan</span>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- GLOBAL FILTER TOOLBAR -->
-    <div class="filter-card">
-        <div class="filter-row">
-            <div class="filter-group">
-                <label>Mode Filter Waktu</label>
-                <select id="timeFilterMode" onchange="toggleFilterModeControls()">
-                    <option value="MONTHLY">Per-Bulan (Monthly)</option>
-                    <option value="WEEKLY">Per-Minggu (Weekly)</option>
-                    <option value="RANGE">Rentang Tanggal (Custom Range)</option>
-                    <option value="ALL">Semua Riwayat (All Time)</option>
-                </select>
-            </div>
-
-            <div class="filter-group" id="ctrlMonthGroup">
-                <label>Pilih Bulan</label>
-                <input type="month" id="filterMonthVal" onchange="updateAllCalculations()">
-            </div>
-
-            <div class="filter-group" id="ctrlWeekGroup" style="display: none;">
-                <label>Pilih Minggu (Week)</label>
-                <input type="week" id="filterWeekVal" onchange="updateAllCalculations()">
-            </div>
-
-            <div class="filter-group" id="ctrlRangeStartGroup" style="display: none;">
-                <label>Dari Tanggal</label>
-                <input type="date" id="filterStartDate" onchange="updateAllCalculations()">
-            </div>
-
-            <div class="filter-group" id="ctrlRangeEndGroup" style="display: none;">
-                <label>Sampai Tanggal</label>
-                <input type="date" id="filterEndDate" onchange="updateAllCalculations()">
-            </div>
-        </div>
-    </div>
-
-    <!-- TABS NAVIGATION -->
-    <div class="tabs-header">
-        <button class="tab-btn active" onclick="switchTab('tab-daily', event)">Input Transaksi</button>
-        <button class="tab-btn" onclick="switchTab('tab-recap', event)">Rekap Kas & Evaluasi</button>
-        <button class="tab-btn" onclick="switchTab('tab-goals', event)">Target Keuangan</button>
-        <button class="tab-btn" onclick="switchTab('tab-timeline', event)">Proyeksi 12 Bulan</button>
-    </div>
-
-    <!-- TAB 0: DAILY INPUT SYSTEM -->
-    <div id="tab-daily" class="tab-content active">
-        <div class="grid-2col">
-            <!-- INPUT DAILY LOG FORM -->
-            <div class="panel">
-                <div class="panel-header">
-                    <div class="panel-title">Form Input Transaksi</div>
-                </div>
-
-                <form id="dailyForm" onsubmit="handleDailySubmit(event)">
-                    <div class="form-group">
-                        <label>Tanggal Transaksi</label>
-                        <input type="date" id="dailyDate" required>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Jenis Transaksi</label>
-                            <select id="dailyType" onchange="updateCategoryOptions()">
-                                <option value="PENGELUARAN">Pengeluaran (Kas Keluar)</option>
-                                <option value="PEMASUKAN">Pemasukan (Gaji / Revenue)</option>
-                                <option value="TABUNGAN_GOAL">Setoran Target Keuangan</option>
-                            </select>
+                <div class="cp-mockup-body">
+                    <div class="cp-mock-metrics">
+                        <div class="cp-mock-box">
+                            <small>TOTAL PEMASUKAN</small>
+                            <strong>Rp8.500.000</strong>
                         </div>
-
-                        <div class="form-group">
-                            <label>Kategori Pos</label>
-                            <select id="dailyCategory">
-                                <!-- Populated dynamically by JS -->
-                            </select>
+                        <div class="cp-mock-box rose">
+                            <small>TOTAL PENGELUARAN</small>
+                            <strong>Rp3.150.000</strong>
+                        </div>
+                        <div class="cp-mock-box purple">
+                            <small>TOTAL SALDO TERSISA</small>
+                            <strong>Rp5.350.000</strong>
+                        </div>
+                        <div class="cp-mock-box amber">
+                            <small>TABUNGAN IMPIAN</small>
+                            <strong>Rp4.200.000</strong>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>Deskripsi Transaksi</label>
-                        <input type="text" id="dailyTitle" placeholder="Keterangan transaksi..." required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Nominal (Rp)</label>
-                        <input type="text" id="dailyAmount" class="money-input" placeholder="Rp0,00" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Catatan Tambahan</label>
-                        <input type="text" id="dailyNotes" placeholder="Catatan opsional...">
-                    </div>
-
-                    <button type="submit" class="btn-blue" style="width: 100%; justify-content: center; margin-top: 6px;">Simpan Transaksi</button>
-                </form>
-            </div>
-
-            <!-- DAILY LOGS TABLE -->
-            <div class="panel">
-                <div class="panel-header">
-                    <div class="panel-title">Jurnal Transaksi Harian</div>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <select id="dailyFilterType" onchange="renderDailyLogs()" style="padding: 4px 8px; font-size: 0.78rem;">
-                            <option value="ALL">Semua Jenis</option>
-                            <option value="PEMASUKAN">Pemasukan</option>
-                            <option value="PENGELUARAN">Pengeluaran</option>
-                            <option value="TABUNGAN_GOAL">Setoran Target</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width: 65px;">Tanggal</th>
-                                <th>Deskripsi & Pos Kas</th>
-                                <th class="text-right" style="width: 100px;">Nominal (Rp)</th>
-                                <th class="text-center" style="width: 80px;">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dailyLogsTableBody">
-                            <!-- Populated via JS -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="tips-banner">
-                    <strong>Informasi:</strong> Data jurnal disinkronkan secara real-time antar perangkat ketika Anda masuk ke Akun Sync.
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 1: REKAP KAS & EVALUASI -->
-    <div id="tab-recap" class="tab-content">
-        <div class="panel">
-            <div class="panel-header">
-                <div class="panel-title">Rekapitulasi Evaluasi Kas & Alokasi Pengeluaran</div>
-                <span id="recapPeriodTitle" style="font-size:0.82rem; color:var(--text-secondary); font-weight:bold;"></span>
-            </div>
-
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Kategori Pos Kas</th>
-                            <th class="text-right">Total Realisasi (Rp)</th>
-                            <th class="text-right">Rata-rata / Hari</th>
-                            <th class="text-right">Porsi (%)</th>
-                            <th class="text-center">Status Evaluasi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recapTableBody">
-                        <!-- Populated via JS -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 2: DYNAMIC GOALS -->
-    <div id="tab-goals" class="tab-content">
-        <div class="panel">
-            <div class="panel-header">
-                <div class="panel-title">Target Keuangan (Financial Goals)</div>
-                <button onclick="openAddGoalModal()">+ Target Baru</button>
-            </div>
-
-            <div class="goals-container" id="goalsCardsList">
-                <!-- Dynamic Goal Cards Populated via JS -->
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 3: TIMELINE PROJECTION -->
-    <div id="tab-timeline" class="tab-content">
-        <div class="panel">
-            <div class="panel-header">
-                <div class="panel-title">Simulasi Akumulasi Target 12 Bulan</div>
-            </div>
-
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th class="text-center">Bulan</th>
-                            <th class="text-right">Est. Pemasukan / Bulan</th>
-                            <th class="text-right">Est. Kas Keluar</th>
-                            <th class="text-right">Total Sisa Kas Cair</th>
-                            <th>Status Target Terpenuhi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="timelineTableBody">
-                        <!-- Populated via JS -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL PROFIL & MANAJEMEN AKUN (AUTH, THEME, EDIT PASSWORD, RESET, DELETE ACCOUNT) -->
-    <div class="modal-overlay" id="profileModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 id="profileModalTitle">Profil & Pengaturan Aplikasi</h3>
-                <button class="btn-secondary" style="padding:4px 8px; min-height: auto; flex:none;" onclick="closeProfileModal()">X</button>
-            </div>
-
-            <!-- TEMA APPLICATION SWITCHER -->
-            <div class="theme-switch-container">
-                <span style="font-size: 0.82rem; font-weight: 600;">Tema Tampilan:</span>
-                <div class="theme-toggle-group">
-                    <button type="button" class="theme-btn active" id="btnThemeLight" onclick="setTheme('light')">☀️ Terang</button>
-                    <button type="button" class="theme-btn" id="btnThemeDark" onclick="setTheme('dark')">🌙 Gelap</button>
-                </div>
-            </div>
-
-            <div id="authFormSection">
-                <!-- Auth Mode Switcher -->
-                <div class="auth-tab-bar">
-                    <div class="auth-tab-item active" id="tabSwitchLogin" onclick="switchAuthMode('LOGIN')">Masuk (Login)</div>
-                    <div class="auth-tab-item" id="tabSwitchRegister" onclick="switchAuthMode('REGISTER')">Daftar Akun</div>
-                </div>
-
-                <!-- LOGIN FORM -->
-                <form id="formLoginMode" onsubmit="event.preventDefault(); handleAuthLogin();">
-                    <div class="form-group">
-                        <label>Username / Nickname</label>
-                        <input type="text" id="loginNickname" placeholder="Masukkan username atau nickname..." required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Password</label>
-                        <div class="input-password-wrapper">
-                            <input type="password" id="loginPassword" placeholder="••••••••" required>
-                            <button type="button" class="btn-toggle-eye" onclick="togglePasswordVisibility('loginPassword', this)">👁️</button>
+                    <div class="cp-mock-panel">
+                        <div class="cp-mock-panel-head">
+                            <span>Tabungan Impian & Dana Darurat</span>
+                            <span class="cp-mock-badge">70% Tercapai</span>
+                        </div>
+                        <div class="cp-mock-bar">
+                            <div class="cp-mock-bar-fill"></div>
+                        </div>
+                        <div class="cp-mock-meta">
+                            <span>Media: Bank Digital</span>
+                            <span>Rencana: Rp600.000/bln</span>
                         </div>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px;">
-                        <button type="button" class="btn-secondary" onclick="closeProfileModal()">Batal</button>
-                        <button type="submit" class="btn-blue">Masuk (Sync)</button>
-                    </div>
-                </form>
-
-                <!-- REGISTER FORM -->
-                <form id="formRegisterMode" style="display: none;" onsubmit="event.preventDefault(); handleAuthRegister();">
-                    <div class="form-group">
-                        <label>Username (Huruf & Angka, e.g. shizuka21)</label>
-                        <input type="text" id="regUsername" placeholder="Contoh: shizuka21" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Nickname (Nama Panggilan)</label>
-                        <input type="text" id="regNickname" placeholder="Contoh: Shizuka" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Password (Kombinasi Huruf & Angka)</label>
-                        <div class="input-password-wrapper">
-                            <input type="password" id="regPassword" placeholder="••••••••" required>
-                            <button type="button" class="btn-toggle-eye" onclick="togglePasswordVisibility('regPassword', this)">👁️</button>
+                    <div class="cp-mock-table">
+                        <div class="cp-mock-row">
+                            <span class="cp-tag green">Kredit</span>
+                            <span>Gaji & Pendapatan Utama</span>
+                            <strong class="txt-green">+Rp8.500.000</strong>
+                        </div>
+                        <div class="cp-mock-row">
+                            <span class="cp-tag purple">Alokasi</span>
+                            <span>Setoran Tabungan Impian</span>
+                            <strong class="txt-purple">-Rp1.000.000</strong>
+                        </div>
+                        <div class="cp-mock-row">
+                            <span class="cp-tag red">Debet</span>
+                            <span>Makan & Dapur</span>
+                            <strong class="txt-red">-Rp250.000</strong>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-                    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px;">
-                        <button type="button" class="btn-secondary" onclick="closeProfileModal()">Batal</button>
-                        <button type="submit" class="btn-amber">Daftar Akun Baru</button>
+    <!-- 2. ABOUT MONA -->
+    <section id="tentang" class="cp-section cp-section-alt">
+        <div class="cp-container">
+            <div class="cp-section-header">
+                <h2>Tentang MoNa Financial</h2>
+                <p>Pendekatan pencatatan arus kas berbasis transaksi manual dengan perhitungan saldo otomatis.</p>
+            </div>
+
+            <div class="cp-about-grid">
+                <div class="cp-feature-card">
+                    <h3>Tujuan Aplikasi</h3>
+                    <p>Membantu pengguna memantau pemasukan, pengeluaran, distribusi saldo lintas media tabungan, serta progres target tabungan pribadi dalam satu antarmuka web yang terstruktur.</p>
+                </div>
+                <div class="cp-feature-card">
+                    <h3>Permasalahan yang Diselesaikan</h3>
+                    <p>Mengatasi pencatatan keuangan yang tersebar di banyak dompet/rekening, kurangnya kontrol terhadap batas pengeluaran harian maupun bulanan, serta kesulitan memisahkan dana bebas dari dana target impian.</p>
+                </div>
+                <div class="cp-feature-card">
+                    <h3>Pendekatan Pengelolaan</h3>
+                    <p>Seluruh transaksi dan pemindahan saldo dimasukkan secara manual oleh pengguna, lalu sistem menghitung saldo tersisa, persentase target, rekap evaluasi pos, dan simulasi akumulasi 12 bulan secara otomatis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. CORE FEATURES -->
+    <section id="fitur" class="cp-section">
+        <div class="cp-container">
+            <div class="cp-section-header">
+                <h2>Fitur Utama Aplikasi</h2>
+                <p>Seluruh modul fungsional yang tersedia pada aplikasi MoNa Financial.</p>
+            </div>
+
+            <div class="cp-features-grid">
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                     </div>
-                </form>
+                    <h3>A. Dashboard Keuangan</h3>
+                    <p>Menampilkan ringkasan total pemasukan, total pengeluaran, saldo bebas tersisa, total akumulasi tabungan impian, distribusi saldo per media, serta status autentikasi dan sinkronisasi akun.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    </div>
+                    <h3>B. Sistem Pencatatan Mutasi & Transfer Dana</h3>
+                    <p>Mencatat mutasi Pemasukan (Kredit), Pengeluaran (Debet), Alokasi Tabungan Impian, serta Pemindahan Uang antar media tabungan dengan dua entri mutasi keluar-masuk yang terhubung otomatis.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                    </div>
+                    <h3>C. Single & Multi Media Tabungan</h3>
+                    <p>Mendukung <em>Single Savings Mode</em> (satu kas utama terpusat) maupun <em>Multi Savings Mode</em> untuk memisahkan Bank Digital, Bank Konvensional, E-Wallet / Dompet Digital, dan Uang Tunai / Brankas secara manual.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                    </div>
+                    <h3>D. Tabungan Impian & Dana Darurat</h3>
+                    <p>Kelola banyak target (Gadget & Elektronik, Dana Darurat & Keluarga, Pendidikan & Karir, Properti & Kendaraan, Target Lainnya) lengkap dengan rencana setoran bulanan, progres persentase, dan penarikan dana melalui transaksi pengeluaran.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </div>
+                    <h3>E. Kontrol Batas Pengeluaran</h3>
+                    <p>Tetapkan batas maksimal pengeluaran harian dan bulanan secara mandiri. Sistem memantau akumulasi realisasi dan memicu indikator peringatan mulai dari ambang 85% hingga saat melewati batas.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    </div>
+                    <h3>F. Dashboard Analitik</h3>
+                    <p>Visualisasi grafik distribusi pengeluaran berdasarkan kategori pos serta grafik tren pengeluaran 7 hari terakhir dengan garis pembanding batas harian (ditampilkan pada lebar layar minimal 768 piksel).</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    </div>
+                    <h3>G. Rekapitulasi & Evaluasi Kas</h3>
+                    <p>Tabel evaluasi per kategori pengeluaran yang menghitung total realisasi, rata-rata pengeluaran per hari aktif, persentase distribusi porsi pengeluaran, serta status evaluasi kategori.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                    </div>
+                    <h3>H. Proyeksi Akumulasi Dana 12 Bulan</h3>
+                    <p>Simulasi estimasi pemasukan bulanan, pengeluaran bulanan, akumulasi saldo, dan status pencapaian target selama 12 bulan ke depan berdasarkan data historis (bersifat estimasi/simulasi, bukan hasil yang dijamin).</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                    <h3>I. Filter Periode Transaksi</h3>
+                    <p>Saring tampilan dasbor, rekapitulasi evaluasi kas, dan ekspor laporan berdasarkan bulan tertentu, minggu tertentu, rentang tanggal khusus, maupun seluruh riwayat transaksi.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </div>
+                    <h3>J. Ekspor Laporan PDF & Excel</h3>
+                    <p>Cetak laporan PDF dengan header identitas, periode, dan tanggal cetak melalui Browser Print API, atau unduh file Excel (<code>.xlsx</code>) menggunakan <code>xlsx-js-style</code> dengan pewarnaan jenis mutasi dan ringkasan total.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <h3>K. Sistem Profil Pengguna</h3>
+                    <p>Pengaturan nama tampilan, informasi username akun, unggah maupun hapus foto profil (JPG, PNG, GIF), serta pengelolaan preferensi tema antarmuka.</p>
+                </article>
+
+                <article class="cp-feature-card">
+                    <div class="cp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                    </div>
+                    <h3>L. Autentikasi & Sinkronisasi Cloud</h3>
+                    <p>Dukungan Mode Tamu lokal dan Mode Akun (registrasi/login username & password, ubah password dengan verifikasi password lama, hapus akun permanen, serta penyimpanan per UID di Cloud Firestore).</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. HOW IT WORKS -->
+    <section id="cara-kerja" class="cp-section cp-section-alt">
+        <div class="cp-container">
+            <div class="cp-section-header">
+                <h2>Alur Kerja Pengelolaan Keuangan</h2>
+                <p>Lima langkah terstruktur dalam mengelola arus kas pribadi di MoNa Financial.</p>
             </div>
 
-            <!-- LOGGED IN SECTION & PASSWORD EDIT SYSTEM -->
-            <div id="authLoggedInSection" style="display: none; padding: 6px 0;">
-                <div style="text-align: center; margin-bottom: 14px;">
-                    <p style="font-size: 0.95rem; margin-bottom: 4px;">Status Akun: <strong style="color: var(--accent-green);" id="loggedInUserText">Logged In</strong></p>
-                    <p style="font-size: 0.78rem; color: var(--text-secondary);">Data keuangan Anda terhubung otomatis di HP & Laptop secara real-time.</p>
+            <div class="cp-steps-grid">
+                <div class="cp-step-card">
+                    <span class="cp-step-num">01</span>
+                    <h3>Atur Media Tabungan</h3>
+                    <p>Pilih mode Single Tabungan atau tambahkan beberapa rekening bank, e-wallet, dan uang tunai beserta saldo awalnya.</p>
+                </div>
+                <div class="cp-step-card">
+                    <span class="cp-step-num">02</span>
+                    <h3>Tetapkan Target & Batas</h3>
+                    <p>Buat pos Tabungan Impian atau Dana Darurat dan tentukan batas pengeluaran harian maupun bulanan Anda.</p>
+                </div>
+                <div class="cp-step-card">
+                    <span class="cp-step-num">03</span>
+                    <h3>Catat Mutasi & Transfer</h3>
+                    <p>Input pemasukan, pengeluaran, setoran impian, atau pemindahan dana antar rekening sesuai tanggal dan sumber dana.</p>
+                </div>
+                <div class="cp-step-card">
+                    <span class="cp-step-num">04</span>
+                    <h3>Pantau Evaluasi & Proyeksi</h3>
+                    <p>Tinjau distribusi saldo, peringatan batas pengeluaran, rekap kategori pos, grafik analitik, dan estimasi 12 bulan.</p>
+                </div>
+                <div class="cp-step-card">
+                    <span class="cp-step-num">05</span>
+                    <h3>Ekspor Laporan</h3>
+                    <p>Simpan rekap mutasi periode aktif ke format dokumen PDF atau spreadsheet Excel (<code>.xlsx</code>) kapan saja.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. TECHNOLOGY & ARCHITECTURE + PLATFORM & ACCESSIBILITY -->
+    <section id="arsitektur" class="cp-section">
+        <div class="cp-container">
+            <div class="cp-section-header">
+                <h2>Teknologi, Arsitektur & Aksesibilitas</h2>
+                <p>Transparansi komponen teknis, model penyimpanan data, dan dukungan tampilan lintas perangkat.</p>
+            </div>
+
+            <div class="cp-arch-grid">
+                <div class="cp-feature-card">
+                    <h3>Stack Teknologi Aplikasi</h3>
+                    <ul class="cp-clean-list">
+                        <li><strong>HTML5 & CSS3:</strong> Struktur semantik, layout responsif, dan sistem variabel tema.</li>
+                        <li><strong>JavaScript Vanilla:</strong> Logika perhitungan saldo, pemindahan dana, validasi input, sanitasi objek, dan interaksi antarmuka.</li>
+                        <li><strong>Canvas API:</strong> Render grafik distribusi kategori pengeluaran dan tren 7 hari terakhir.</li>
+                        <li><strong>xlsx-js-style & Browser Print API:</strong> Ekspor laporan Excel berformat serta pencetakan PDF.</li>
+                    </ul>
                 </div>
 
-                <!-- EDIT PASSWORD FORM COLLAPSIBLE -->
-                <div class="panel" style="padding: 10px; margin-bottom: 12px; border-color: var(--border);">
-                    <div style="font-size: 0.82rem; font-weight: 700; margin-bottom: 8px;">Ganti Password Akun</div>
-                    <form onsubmit="event.preventDefault(); handleChangePassword();">
-                        <div class="form-group">
-                            <label>Password Baru</label>
-                            <div class="input-password-wrapper">
-                                <input type="password" id="newPasswordInput" placeholder="••••••••" required>
-                                <button type="button" class="btn-toggle-eye" onclick="togglePasswordVisibility('newPasswordInput', this)">👁️</button>
-                            </div>
-                        </div>
-                        <button type="submit" class="btn-blue" style="width: 100%; min-height: 34px; font-size: 0.78rem;">Simpan Password Baru</button>
-                    </form>
+                <div class="cp-feature-card">
+                    <h3>Perbedaan Penyimpanan Lokal vs Cloud</h3>
+                    <ul class="cp-clean-list">
+                        <li><strong>Mode Tamu (Lokal):</strong> Menggunakan <code>localStorage</code> browser. Tidak memerlukan akun dan tidak melakukan sinkronisasi cloud; data hanya tersimpan pada browser dan perangkat yang digunakan.</li>
+                        <li><strong>Mode Akun (Cloud):</strong> Menggunakan Firebase Authentication dan Cloud Firestore berbasis UID pengguna untuk sinkronisasi lintas perangkat setelah login. Keamanan akses bergantung pada konfigurasi Firebase Authentication dan Firestore Security Rules yang diterapkan.</li>
+                    </ul>
                 </div>
 
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <button class="btn-outline" style="width: 100%; justify-content: center; background-color: var(--surface-subtle); color: var(--text-primary); border-color: var(--border);" onclick="handleAuthLogout()">Keluar Akun (Disconnect)</button>
-
-                    <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 6px;">
-                        <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px; font-weight: 600;">Sistem Pengelolaan Data Continuous:</p>
-                        <button class="btn-amber" style="width: 100%; justify-content: center; margin-bottom: 8px;" onclick="handleResetAppData()">Reset Total Data Aplikasi</button>
-                        <button class="btn-rose" style="width: 100%; justify-content: center;" onclick="handleDeleteAccount()">Hapus Akun Permanen (Delete Account)</button>
+                <div class="cp-feature-card">
+                    <h3>Platform & Pilihan Tema Tampilan</h3>
+                    <p style="margin-bottom: 10px;">MoNa adalah aplikasi web (bukan aplikasi mobile native Android/iOS) yang dapat diakses melalui browser desktop, tablet, dan smartphone dengan empat pilihan tema:</p>
+                    <div class="cp-theme-pills">
+                        <span class="cp-badge-pill">1. Standar (Light Mode)</span>
+                        <span class="cp-badge-pill">2. Gelap (Dark Mode)</span>
+                        <span class="cp-badge-pill">3. Retro Klasik</span>
+                        <span class="cp-badge-pill">4. Retro Terminal (Terang & Gelap)</span>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- MODAL ADD / EDIT GOAL -->
-    <div class="modal-overlay" id="goalModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 id="modalGoalTitle">Tambah Target Keuangan Baru</h3>
-                <button class="btn-secondary" style="padding:4px 8px; min-height: auto; flex:none;" onclick="closeGoalModal()">X</button>
-            </div>
-
-            <input type="hidden" id="modalGoalId">
-
-            <div class="form-group">
-                <label>Nama Target Keuangan</label>
-                <input type="text" id="modalGoalName" placeholder="Contoh: Dana Darurat / Laptop / Investasi">
-            </div>
-
-            <div class="form-group">
-                <label>Target Nominal (Rp)</label>
-                <input type="text" id="modalGoalTarget" class="money-input" placeholder="Rp0,00">
-            </div>
-
-            <div class="form-group">
-                <label>Jumlah Terkumpul Saat Ini (Rp)</label>
-                <input type="text" id="modalGoalCurrent" class="money-input" placeholder="Rp0,00">
-            </div>
-
-            <div class="form-group">
-                <label>Alokasi Menabung Bulanan (Rp / bulan)</label>
-                <input type="text" id="modalGoalMonthly" class="money-input" placeholder="Rp0,00">
-            </div>
-
-            <div class="form-group">
-                <label>Kategori Pos Target</label>
-                <select id="modalGoalCategory">
-                    <option value="Karir & Ujian">Karir & Pendidikan</option>
-                    <option value="Properti & Rumah">Properti & Aset</option>
-                    <option value="Gadget & Elektronik">Gadget & Peralatan</option>
-                    <option value="Keluarga">Keluarga & Dana Darurat</option>
-                    <option value="Lainnya">Target Lainnya</option>
-                </select>
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-                <button class="btn-secondary" onclick="closeGoalModal()">Batal</button>
-                <button class="btn-blue" onclick="saveGoalModal()">Simpan Target</button>
+            <!-- BATASAN PRODUK -->
+            <div class="cp-disclaimer-box">
+                <strong>Batasan & Ruang Lingkup Produk:</strong> MoNa Financial merupakan alat pencatatan keuangan pribadi manual. Aplikasi ini <strong>bukan layanan perbankan, platform investasi, dompet digital pembayaran, maupun layanan penasihat keuangan profesional</strong>, serta <strong>tidak terhubung atau menarik data mutasi secara otomatis</strong> dari rekening bank maupun e-wallet.
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- MODAL EDIT DAILY LOG -->
-    <div class="modal-overlay" id="editLogModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3>Edit Transaksi Jurnal Harian</h3>
-                <button class="btn-secondary" style="padding:4px 8px; min-height: auto; flex:none;" onclick="closeEditLogModal()">X</button>
-            </div>
-
-            <input type="hidden" id="editLogId">
-
-            <div class="form-group">
-                <label>Tanggal Transaksi</label>
-                <input type="date" id="editLogDate" required>
-            </div>
-
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>Jenis Transaksi</label>
-                    <select id="editLogType" onchange="updateEditCategoryOptions()">
-                        <option value="PENGELUARAN">Pengeluaran (Kas Keluar)</option>
-                        <option value="PEMASUKAN">Pemasukan (Gaji / Revenue)</option>
-                        <option value="TABUNGAN_GOAL">Setoran Target Keuangan</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Kategori Pos</label>
-                    <select id="editLogCategory">
-                        <!-- Populated dynamically -->
-                    </select>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Deskripsi Transaksi</label>
-                <input type="text" id="editLogTitle" placeholder="Deskripsi..." required>
-            </div>
-
-            <div class="form-group">
-                <label>Nominal (Rp)</label>
-                <input type="text" id="editLogAmount" class="money-input" placeholder="Rp0,00" required>
-            </div>
-
-            <div class="form-group">
-                <label>Catatan Tambahan</label>
-                <input type="text" id="editLogNotes" placeholder="Catatan opsional...">
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-                <button class="btn-secondary" onclick="closeEditLogModal()">Batal</button>
-                <button class="btn-blue" onclick="saveEditLogModal()">Simpan Perubahan</button>
+    <!-- 6. CALL TO ACTION -->
+    <section class="cp-cta-section">
+        <div class="cp-container">
+            <div class="cp-cta-card">
+                <h2>Siap Mulai Mencatat Arus Kas Anda?</h2>
+                <p>Gunakan MoNa Financial langsung di browser melalui Mode Tamu lokal atau masuk dengan akun untuk sinkronisasi Cloud Firestore.</p>
+                <a href="mona_application.html" class="cp-btn-primary cp-btn-lg">Buka Aplikasi MoNa Sekarang</a>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- External JavaScript Core Engine -->
-    <script src="app.js"></script>
+    <!-- FIXED BOTTOM BAR FOOTER -->
+    <footer class="cp-footer">
+        <div class="cp-container cp-footer-inner">
+            <div class="cp-footer-copy">
+                <strong>MoNa Financial</strong>
+                <p>Aplikasi Manajemen Keuangan Pribadi Berbasis Web :D © 2026	/18\11 MoNa Financial</p>
+            </div>
+            <div class="cp-footer-wm">create by emulogic</div>
+        </div>
+    </footer>
+
+    <script src="asset/script/company_profile/company.js"></script>
 </body>
 </html>
