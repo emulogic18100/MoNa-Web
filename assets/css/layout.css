@@ -1,0 +1,99 @@
+/* =========================================================================
+   LAYOUT: navigasi, halaman, form transaksi, grafik
+   Warna memakai variabel tema yang sudah ada di app.css.
+   ========================================================================= */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+[hidden] { display: none !important; }
+/* "hidden" membuat body jadi wadah gulir sehingga header sticky ikut tergulung; "clip" tidak. */
+html, body { overflow-x: clip; }
+
+/* ---------- Kerangka ---------- */
+body { max-width: none; margin: 0; padding: 0 20px 36px 256px; }
+header.sticky-navbar { margin: 0 -20px 16px; padding-inline: 20px; }
+.mona-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 120; width: 236px; display: flex; flex-direction: column; gap: 20px; padding: 20px 14px 16px; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border); }
+.mona-side-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 14px; border-bottom: 1px solid var(--border); }
+.mona-side-brand small { display: block; font-size: .72rem; color: var(--text-muted); }
+.mona-brand-mark { flex: 0 0 36px; width: 36px; height: 36px; object-fit: cover; background: var(--primary); border-radius: var(--radius-md); }
+.mona-side-links { display: flex; flex-direction: column; gap: 6px; }
+.mona-side-foot { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid var(--border); font-size: .68rem; color: var(--text-muted); }
+.mona-nav-item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 13px; border-radius: 12px; color: var(--text-secondary); font-size: .86rem; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: background-color .2s ease, color .2s ease, transform .15s ease; }
+.mona-nav-item:hover { background: var(--primary-light); color: var(--primary); }
+.mona-nav-item:active { transform: scale(.97); }
+.mona-nav-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.mona-nav-item.active { background: var(--primary-light); color: var(--primary); animation: nav-pop .25s ease; }
+.mona-nav-icon { display: grid; place-items: center; flex: 0 0 22px; height: 22px; }
+.mona-nav-icon svg { width: 21px; height: 21px; }
+.mona-bottom-nav { display: none; }
+@keyframes nav-pop { from { transform: scale(.94); } to { transform: scale(1); } }
+
+/* ---------- Halaman: tiap menu hanya memuat isinya sendiri ---------- */
+body:not([data-page="dashboard"]) :is(.dashboard-heading, .metrics-grid, #multiAccountStrip, .analytics-desktop-container) { display: none !important; }
+body:not([data-page="dashboard"]):not([data-page="rekap"]) .filter-card { display: none !important; }
+.page-heading { margin: 4px 0 12px; }
+.page-heading h2 { font-size: 1.25rem; color: var(--text-primary); }
+.page-heading p { font-size: .8rem; color: var(--text-muted); }
+.anim-fade-slide { animation: page-in .18s ease-out; }
+@keyframes page-in { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.grid-2col { grid-template-columns: minmax(0, 1fr) !important; }
+.item-info-cell { max-width: none; }
+
+/* ---------- Form catat transaksi (lebar penuh) ---------- */
+.transaction-entry-page > .panel { max-width: none; }
+.transaction-quick-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
+.compact-feature-toggle { display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-subtle); cursor: pointer; user-select: none; }
+.compact-feature-toggle input { width: 14px; height: 14px; accent-color: var(--primary); }
+.compact-feature-toggle:has(input:checked) { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+.amount-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 10px; }
+.cashback-controls { display: contents; }
+body.retro-mode .compact-feature-toggle { border-width: 2px; border-radius: var(--radius-md); }
+@media (min-width: 900px) {
+    .amount-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+}
+
+/* ---------- Riwayat: filter & ekspor ---------- */
+.history-tools { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 0 0 12px; }
+.history-account-filter { min-width: 220px; }
+.history-export-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Grafik ---------- */
+.analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chart-box:last-child { grid-column: 1 / -1; }
+.chart-body { min-height: 120px; }
+.chart-columns { position: relative; display: flex; align-items: flex-end; gap: 8px; height: 160px; }
+.chart-column { flex: 1; display: flex; flex-direction: column; height: 100%; min-width: 0; }
+.chart-column-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 3px; border-bottom: 1px solid var(--border); }
+.chart-bar { flex: 1; max-width: 26px; min-height: 2px; border-radius: 4px 4px 0 0; cursor: pointer; transition: height .3s ease, filter .15s ease; }
+.chart-bar:hover, .chart-bar:focus-visible, .chart-row:hover .chart-row-fill { filter: brightness(1.18); }
+.chart-column-label { height: 18px; font-size: .66rem; line-height: 18px; text-align: center; color: var(--text-muted); }
+.chart-limit-track { position: absolute; inset: 0 0 18px; pointer-events: none; }
+.chart-limit { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--accent-rose); }
+.chart-row { display: grid; grid-template-columns: minmax(70px, 28%) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 0; font-size: .74rem; cursor: pointer; }
+.chart-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chart-row-track { height: 10px; overflow: hidden; border-radius: 6px; background: var(--border); }
+.chart-row-fill { height: 100%; border-radius: 6px; transition: width .3s ease; }
+.chart-empty { padding-top: 40px; text-align: center; font-size: .76rem; color: var(--text-muted); }
+.chart-tooltip { position: fixed; z-index: 400; transform: translateX(-50%); max-width: 280px; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--text-primary); color: var(--surface); font-size: .72rem; font-weight: 600; pointer-events: none; }
+@media (max-width: 1100px) { .analytics-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Tablet: sidebar ramping ---------- */
+@media (min-width: 768px) and (max-width: 1023px) {
+    body { padding-left: 222px; }
+    .mona-sidebar { width: 202px; padding-inline: 10px; }
+}
+
+/* ---------- Mobile: bottombar ---------- */
+@media (max-width: 767px) {
+    body { padding: 0 14px 92px; }
+    header.sticky-navbar { margin-inline: -14px; padding-inline: 14px; }
+    .mona-sidebar { display: none; }
+    .mona-bottom-nav { position: fixed; inset: auto 0 0; z-index: 150; display: flex; gap: 2px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -5px 20px rgba(0, 0, 0, .07); }
+    .mona-bottom-nav .mona-nav-item { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 5px 2px; border-radius: 999px; font-size: .62rem; }
+    .mona-bottom-nav .mona-nav-icon { flex: 0 0 22px; }
+    .history-account-filter { width: 100%; }
+    .history-export-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+}
+
+@media print {
+    body { padding: 12px !important; }
+}
